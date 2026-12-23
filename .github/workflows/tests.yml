@@ -39,7 +39,8 @@ jobs:
   server:
     name: Servertests
     needs: [changes]
-    if: github.event_name != 'schedule' || needs.changes.outputs.code == 'true'
+    # !cancelled(): anders slaat deze job ook over als 'changes' overslaat (bij elke push), en draaien er nooit tests.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +52,8 @@ jobs:
   production:
     name: Site bereikbaar
     needs: [changes]
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (github.event_name != 'schedule' || needs.changes.outputs.code == 'true')
+    # !cancelled(): anders slaat deze job ook over als 'changes' overslaat (bij elke push), en draaien er nooit tests.
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (github.event_name != 'schedule' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - run: curl -fsS --max-time 20 "$PROD_URL/" -o /dev/null
